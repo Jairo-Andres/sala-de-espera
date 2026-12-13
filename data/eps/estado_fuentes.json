@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-20T21:07:44Z",
+  "generated_at": "2026-12-13T05:10:44Z",
   "parser_version": "1.0.0",
   "eps": {
     "nueva_eps": {
       "name": "Nueva EPS",
       "index_url": "https://www.nuevaeps.com.co/oportunidad-citas",
-      "checked_at": "2026-11-20T20:59:22Z",
+      "checked_at": "2026-12-13T05:02:30Z",
       "responded": false,
       "error": "No se pudo leer la página índice: <HTTPError 403: 'Forbidden'>",
       "files": [],
@@ -36,7 +36,7 @@
     "salud_total": {
       "name": "Salud Total",
       "index_url": "https://saludtotal.com.co/nuestros-tiempos-de-espera/",
-      "checked_at": "2026-11-20T20:59:23Z",
+      "checked_at": "2026-12-13T05:02:31Z",
       "responded": true,
       "error": null,
       "files": [
@@ -164,10 +164,7 @@
           "period": "2026-10",
           "url": "https://saludtotal.com.co/wp-content/uploads/2026/11/Resolucion-1552-de-2013_Octubre-del-2026-2.pdf",
           "parts": 1,
-          "status": "ok",
-          "sha256": "06ba9bd59631aa5253f3dba72cb3e47a1dfbe1c48754773523aaf8d6c9c0e87c",
-          "retrieved_at": "2026-11-20T21:07:36Z",
-          "unreadable_records": 0
+          "status": "ok"
         }
       ],
       "index_warnings": [],
@@ -1036,15 +1033,15 @@
     "sura": {
       "name": "EPS Sura",
       "pdf_url": "https://www.epssura.com/files/indicador-oportunidad.pdf",
-      "checked_at": "2026-11-20T21:07:40Z",
+      "checked_at": "2026-12-13T05:10:40Z",
       "responded": true,
       "error": null,
       "files": [
         {
           "period": "acumulado",
           "url": "https://www.epssura.com/files/indicador-oportunidad.pdf",
-          "sha256": "3c4b6233c014dbc00b88e013022e815df55eaba3fd1e60898ed30839579094af",
-          "retrieved_at": "2026-11-20T21:07:43Z",
+          "sha256": "1d6b9307e400bc29a47f96c252846abb758e190c34e35956e88716a8ffbf2ff4",
+          "retrieved_at": "2026-12-13T05:10:43Z",
           "status": "ok"
         }
       ],
@@ -1054,7 +1051,7 @@
         "Bloque 'MAYO' repetido de forma idéntica en el PDF; se usa una sola vez"
       ],
       "last_month": {
-        "unico": "2026-10"
+        "unico": "2026-11"
       },
       "first_month": {
         "unico": "2013-01"
@@ -1074,9 +1071,9 @@
     "avg_mismatch": 6516,
     "avg_outside_min_max": 6763,
     "avg_over_60": 1281,
-    "column_count": 670,
+    "column_count": 671,
     "context": 1575,
-    "desired_unreliable_source": 910,
+    "desired_unreliable_source": 916,
     "duplicate_row": 1718,
     "duplicate_row_conflict": 164,
     "fractional_appointments": 71,
@@ -1089,8 +1086,9 @@
     "small_sample": 23082,
     "total_row_mismatch": 290,
     "unknown_department": 1071,
+    "unknown_specialty": 1,
     "volume_jump": 7862,
     "zero_appointments_nonzero_avg": 21
   },
-  "records": 85972
+  "records": 85979
 }
