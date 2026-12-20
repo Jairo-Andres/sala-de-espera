@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-13T05:10:44Z",
+  "generated_at": "2026-12-20T17:47:46Z",
   "parser_version": "1.0.0",
   "eps": {
     "nueva_eps": {
       "name": "Nueva EPS",
       "index_url": "https://www.nuevaeps.com.co/oportunidad-citas",
-      "checked_at": "2026-12-13T05:02:30Z",
+      "checked_at": "2026-12-20T17:39:23Z",
       "responded": false,
       "error": "No se pudo leer la página índice: <HTTPError 403: 'Forbidden'>",
       "files": [],
@@ -36,7 +36,7 @@
     "salud_total": {
       "name": "Salud Total",
       "index_url": "https://saludtotal.com.co/nuestros-tiempos-de-espera/",
-      "checked_at": "2026-12-13T05:02:31Z",
+      "checked_at": "2026-12-20T17:39:23Z",
       "responded": true,
       "error": null,
       "files": [
@@ -163,8 +163,11 @@
         {
           "period": "2026-10",
           "url": "https://saludtotal.com.co/wp-content/uploads/2026/11/Resolucion-1552-de-2013_Octubre-del-2026-2.pdf",
-          "parts": 1,
-          "status": "ok"
+          "parts": 2,
+          "status": "ok",
+          "sha256": "06ba9bd59631aa5253f3dba72cb3e47a1dfbe1c48754773523aaf8d6c9c0e87c,6b358c373eb9508c1064f3fcbf5e40f602e970b5322ba081f8835c7d80998bfe",
+          "retrieved_at": "2026-12-20T17:47:39Z",
+          "unreadable_records": 0
         }
       ],
       "index_warnings": [],
@@ -1033,7 +1036,7 @@
     "sura": {
       "name": "EPS Sura",
       "pdf_url": "https://www.epssura.com/files/indicador-oportunidad.pdf",
-      "checked_at": "2026-12-13T05:10:40Z",
+      "checked_at": "2026-12-20T17:47:42Z",
       "responded": true,
       "error": null,
       "files": [
@@ -1041,7 +1044,7 @@
           "period": "acumulado",
           "url": "https://www.epssura.com/files/indicador-oportunidad.pdf",
           "sha256": "1d6b9307e400bc29a47f96c252846abb758e190c34e35956e88716a8ffbf2ff4",
-          "retrieved_at": "2026-12-13T05:10:43Z",
+          "retrieved_at": "2026-12-20T17:47:46Z",
           "status": "ok"
         }
       ],
@@ -1069,26 +1072,26 @@
   },
   "flags_summary": {
     "avg_mismatch": 6516,
-    "avg_outside_min_max": 6763,
+    "avg_outside_min_max": 6971,
     "avg_over_60": 1281,
     "column_count": 671,
     "context": 1575,
     "desired_unreliable_source": 916,
-    "duplicate_row": 1718,
+    "duplicate_row": 1854,
     "duplicate_row_conflict": 164,
     "fractional_appointments": 71,
-    "jump_vs_prev_month": 3642,
+    "jump_vs_prev_month": 3647,
     "national_sum_mismatch": 220,
-    "negative_days": 279,
-    "no_appointments": 1129,
+    "negative_days": 283,
+    "no_appointments": 1153,
     "partial_aggregate": 65,
-    "regional_outlier": 2178,
-    "small_sample": 23082,
+    "regional_outlier": 2184,
+    "small_sample": 23660,
     "total_row_mismatch": 290,
     "unknown_department": 1071,
     "unknown_specialty": 1,
-    "volume_jump": 7862,
+    "volume_jump": 7883,
     "zero_appointments_nonzero_avg": 21
   },
-  "records": 85979
+  "records": 86878
 }
