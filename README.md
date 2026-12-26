@@ -50,7 +50,7 @@ Es bilingüe (ES/EN), tiene modo claro y oscuro, se diseñó primero para el cel
 
 ## Correrlo en local
 
-Requisitos: Node 20 o superior.
+Requisitos: Node 20.19 o superior (o 22.12 en adelante).
 
 ```bash
 npm install
