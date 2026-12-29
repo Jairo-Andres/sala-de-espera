@@ -108,7 +108,7 @@ a { color: var(--amber-ink); }
 
 /* ---- Portada ---- */
 .v-hero { display: grid; gap: 2rem; padding-block: 2.5rem 2rem; align-items: center; grid-template-columns: minmax(0, 1fr); position: relative; isolation: isolate; }
-.v-hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background: var(--topo); pointer-events: none; z-index: -1; }
+.v-hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background: var(--topo); pointer-events: none; z-index: -1; -webkit-mask-image: linear-gradient(180deg, transparent 40%, #000 55%, #000 75%, transparent 86%); mask-image: linear-gradient(180deg, transparent 40%, #000 55%, #000 75%, transparent 86%); }
 @media (min-width: 880px) { .v-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1.5rem 3rem; padding-block: 3.5rem 2.5rem; } }
 .v-hero h1 { font-size: clamp(2.4rem, 6vw + 1rem, 4.4rem); margin-block: 1rem 1.25rem; line-height: 1.08; }
 .v-hero .v-lead { font-size: 1.125rem; color: var(--muted); max-width: 65ch; }
@@ -282,3 +282,33 @@ details.v-tbl-d summary { cursor: pointer; font-weight: 700; min-height: 2.75rem
 .v-ciudad-lista .v-stat b small { font: 700 1rem var(--font-body); color: var(--fg); }
 .v-ciudad-lista .v-stat { gap: .4rem; }
 .v-facts--archivo { margin-block: 1rem; }
+
+/* ---- Página más corta (2026-12-29) ---- */
+.v-ciudad-comun { margin-bottom: .75rem; }
+.v-series { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.v-series button { min-height: 2.75rem; padding: .35rem .8rem; border-radius: 8px; border: 1px solid var(--line-strong); border-left: 6px solid var(--sw); background: transparent; color: var(--fg); text-align: left; cursor: pointer; display: grid; font: 400 .88rem var(--font-body); }
+.v-series button small { font: 400 .75rem var(--font-mono); color: var(--muted); }
+.v-series button:hover { border-color: var(--sw); }
+.v-series button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--sw); box-shadow: inset 0 0 0 1px var(--sw); }
+@media (max-width: 640px) {
+  .v-block { padding-block: 2.5rem; }
+  .v-sh { margin-bottom: 1.25rem; }
+  .v-panel { padding: 1rem; }
+  /* Tu ciudad: filas compactas en vez de tarjetas apiladas. */
+  .v-ciudad-lista { gap: 0; }
+  .v-ciudad-lista .v-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: .7rem 0; }
+  .v-ciudad-lista .v-stat b { font-size: 1.7rem; grid-column: 2; grid-row: 1 / span 2; }
+  .v-ciudad-lista .v-fine { grid-column: 1; }
+  /* Las especialidades en una fila que se desliza, no en cinco renglones. */
+  #ranking .v-tabs, #eps-referencia .v-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 3px 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  #ranking .v-tabs button, #eps-referencia .v-tabs button { flex: none; }
+}
+details.v-tbl-d summary::before { content: "▸"; margin-right: .5rem; color: var(--amber-ink); }
+details.v-tbl-d[open] > summary::before { content: "▾"; }
+@media (max-width: 640px) {
+  .v-hero::before { display: none; }
+  .v-series { display: grid; grid-template-columns: 1fr 1fr; }
+  .v-series button { padding: .35rem .6rem; }
+  /* Cada barra ya lleva su nombre: en móvil basta con la línea de referencia. */
+  #eps-referencia .v-legend span:not(.v-ln) { display: none; }
+}

@@ -48,7 +48,7 @@ export default function Hallazgos({ registros, unidades, ranking }) {
   const encima = norma.registros.filter((r) => r.dias_espera > 3);
 
   return (
-    <Capitulo id="hallazgos" kicker={t.hKicker} titulo={t.hTitulo} texto={t.hTexto}>
+    <Capitulo id="hallazgos" kicker={t.hKicker} titulo={t.hTitulo} texto={t.hTexto} alt>
       <ul className="v-g4">
         {brecha && (
           <Tarjeta

@@ -155,8 +155,8 @@ export default function Explorar({ registros, unidades }) {
     if (n) { e.preventDefault(); setTab(n); refs.current[n]?.focus(); }
   };
   return (
-    <Capitulo id="explorar" kicker={t.exKicker} titulo={t.exTitulo} texto={t.exTexto} className="bg-superficie">
-      <div role="tablist" aria-label={t.exTitulo} className="flex gap-1 overflow-x-auto border-b-2 border-borde" onKeyDown={onKey}>
+    <Capitulo id="explorar" kicker={t.exKicker} titulo={t.exTitulo} texto={t.exTexto}>
+      <div role="tablist" aria-label={t.exTitulo} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b-2 border-borde" onKeyDown={onKey}>
         {TABS.map((k) => (
           <button
             key={k}

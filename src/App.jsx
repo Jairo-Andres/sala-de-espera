@@ -3,10 +3,11 @@ import { cargarTodo } from './lib/api.js';
 import { LangContext, traductor } from './lib/i18n.js';
 import { construirTurnos, indexarUnidades } from './lib/datos.js';
 import Cabecera from './components/Cabecera.jsx';
-import PortadaHosp from './v2/PortadaHosp.jsx';
+import PortadaHosp, { EstimadorHosp } from './v2/PortadaHosp.jsx';
+import TuCiudad from './relevancia/TuCiudad.jsx';
 import Hallazgos from './components/Hallazgos.jsx';
 import Unidades from './components/Unidades.jsx';
-import Relojes from './components/Relojes.jsx';
+import Metodo from './components/Relojes.jsx';
 import Fila from './components/Fila.jsx';
 import Explorar from './components/Explorar.jsx';
 import Clicsalud from './components/Clicsalud.jsx';
@@ -101,29 +102,23 @@ export default function App() {
       <main id="contenido" tabIndex={-1}>
         <Periodo valor={periodo} onCambio={cambiarPeriodo} cargando={recargando && !!datos} />
         <AvisoEtl estado={datos?.estado} />
-        <PortadaHosp datos={datos} turnos={turnos} iTurno={iTurno} setITurno={setITurno} etapa={etapa} error={error} onReintentar={reintentar} desde={desde} />
+        <PortadaHosp datos={datos} turnos={turnos} iTurno={iTurno} setITurno={setITurno} etapa={etapa} error={error} onReintentar={reintentar} />
         {datos && (
           <>
             <Hallazgos registros={datos.registros} unidades={datos.unidades} ranking={datos.ranking} />
+            <TuCiudad desde={desde} />
+            <EstimadorHosp turnos={turnos} unidades={datos.unidades} />
             <Ranking ranking={datos.ranking} unidades={datos.unidades} />
-            <Unidades registros={datos.registros} unidades={datos.unidades} />
-            <Relojes registros={datos.registros} unidades={datos.unidades} />
             <Fila registros={datos.registros} unidades={datos.unidades} />
             <Explorar registros={datos.registros} unidades={datos.unidades} />
+            <Unidades registros={datos.registros} unidades={datos.unidades} />
+            <Metodo registros={datos.registros} unidades={datos.unidades} />
             <Clicsalud />
-            <section id="antes" className="v-block" aria-label={t.notaTitulo}>
-              <div className="v-wrap">
-                <details className="v-callout" open>
-                  <summary>{t.notaTitulo}</summary>
-                  <ul>{t.nota.map((n) => <li key={n}>{n}</li>)}</ul>
-                </details>
-              </div>
-            </section>
           </>
         )}
       </main>
       )}
-      {sala === 'eps' ? <Pie /> : <Pie estado={datos?.estado} unidades={datos?.unidades} />}
+      {sala === 'eps' ? <Pie eps /> : <Pie estado={datos?.estado} unidades={datos?.unidades} />}
     </LangContext.Provider>
   );
 }

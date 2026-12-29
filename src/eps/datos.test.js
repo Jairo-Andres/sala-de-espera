@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { filasDepartamento, frenteAReferencia, mesesIdenticos, motivosSinDato, ordenarTurnos, tramos } from './datos.js';
+import { advertencias, filasDepartamento, frenteAReferencia, mesesIdenticos, motivosSinDato, ordenarTurnos, tramos } from './datos.js';
 
 describe('sala de las EPS', () => {
+  it('no confunde el promedio con el promedio de las esperas máximas ni repite avisos', () => {
+    const f = (code, detail) => ({ code, detail, severity: 'advertencia' });
+    const codigos = (flags) => advertencias({ flags }).map((x) => x.code);
+    expect(codigos([f('avg_over_60', 'avg_of_max_request'), f('avg_over_60', 'avg_of_max_desired'), f('regional_outlier', null)])).toEqual(['max_over_60', 'regional_outlier']);
+    expect(codigos([f('avg_over_60', 'avg_request_calc'), f('avg_over_60', 'avg_of_max_request')])).toEqual(['avg_over_60', 'max_over_60']);
+  });
+
   it('ordena turnos por especialidad y luego Sura, contributivo, subsidiado', () => {
     const t = [
       { eps: 'nueva_eps', regimen: 'subsidiado', specialty: 'pediatria' },

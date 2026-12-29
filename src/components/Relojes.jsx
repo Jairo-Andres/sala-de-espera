@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { useEnVista, useReducedMotion } from '../lib/hooks.js';
 import Capitulo from './Capitulo.jsx';
@@ -28,10 +28,12 @@ function RelojAnual({ meses, titulo, visto }) {
   );
 }
 
-export default function Relojes({ registros, unidades }) {
+/** Cómo se mide: las advertencias a la vista y la ficha de cada unidad plegada. */
+export default function Metodo({ registros, unidades }) {
   const { t, lang } = useLang();
   const reduce = useReducedMotion();
-  const [refLista, vistoLista] = useEnVista({ threshold: 0.25 });
+  const [abierto, setAbierto] = useState(false);
+  const [refLista, vistoLista] = useEnVista({ threshold: 0.1 });
   const visto = reduce || vistoLista;
   const grupos = useMemo(() => {
     const m = new Map();
@@ -76,6 +78,14 @@ export default function Relojes({ registros, unidades }) {
 
   return (
     <Capitulo id="capitulo-2" kicker={t.c2Kicker} titulo={t.c2Titulo} texto={t.c2Texto} >
+      <div className="v-callout">
+        <h3 className="text-lg">{t.notaTitulo}</h3>
+        <ul>{t.nota.map((n) => <li key={n}>{n}</li>)}</ul>
+      </div>
+      <button type="button" className="v-btn mt-4" aria-expanded={abierto} aria-controls="fichas-medida" onClick={() => setAbierto(!abierto)}>
+        {abierto ? t.c2Ocultar : t.c2Ver} <span aria-hidden="true">{abierto ? '↑' : '↓'}</span>
+      </button>
+      <div id="fichas-medida" className="mt-6" hidden={!abierto}>
       <ul ref={refLista} className="v-pubs">
         {grupos.map(({ us, gran, def, citas, estado, tipo }) => (
           <li key={us[0].nombre} className="v-card">
@@ -100,6 +110,7 @@ export default function Relojes({ registros, unidades }) {
           </li>
         ))}
       </ul>
+      </div>
     </Capitulo>
   );
 }

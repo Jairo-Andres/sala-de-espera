@@ -18,7 +18,8 @@ import Departamentos from './Departamentos.jsx';
 function Tendencia({ datos, tx }) {
   const { t, lang, esp } = tx;
   const [e, setE] = useState('medicina_general');
-  const [rango, setRango] = useState('todo');
+  const [rango, setRango] = useState('cinco');
+  const [foco, setFoco] = useState(null);
   const [ref, ancho] = useAncho();
   const [hover, setHover] = useState(null);
   const series = Object.keys(COLOR).map((g) => {
@@ -29,6 +30,10 @@ function Tendencia({ datos, tx }) {
   const fin = Math.max(...todos.map((p) => mesAbs(p.ym)));
   const inicio = rango === 'uno' ? fin - 11 : rango === 'cinco' ? fin - 59 : Math.min(...todos.map((p) => mesAbs(p.ym)));
   const visibles = series.map((s) => ({ ...s, puntos: s.puntos.filter((p) => mesAbs(p.ym) >= inicio) }));
+  // Si la EPS resaltada no publica la especialidad elegida, se ven todas.
+  const resaltada = visibles.some((s) => s.g === foco) ? foco : null;
+  const ultimo = (s) => [...s.puntos].reverse().find((p) => p.req != null);
+  const enOrden = [...visibles].sort((a, b) => (a.g === resaltada) - (b.g === resaltada));
   const valores = visibles.flatMap((s) => s.puntos.map((p) => p.req)).filter((v) => v != null);
   const referencia = datos.standards[e];
   const { tope, marcas } = ejeY(Math.max(...valores, referencia ?? 0) * 1.05);
@@ -66,9 +71,18 @@ function Tendencia({ datos, tx }) {
           </div>
         </fieldset>
       </div>
-      <ul className="mb-2 flex flex-wrap gap-4 text-sm">
-        {visibles.map((s) => <li key={s.g}><span style={{ color: COLOR[s.g] }} aria-hidden="true">■ </span>{nombreGrupo(t, s.eps, s.regimen)}</li>)}
-      </ul>
+      <div className="v-series" role="group" aria-label={t.resaltar}>
+        {visibles.map((s) => {
+          const u = ultimo(s);
+          return (
+            <button key={s.g} type="button" aria-pressed={resaltada === s.g} onClick={() => setFoco(resaltada === s.g ? null : s.g)} style={{ '--sw': COLOR[s.g] }}>
+              <b>{nombreGrupo(t, s.eps, s.regimen)}</b>
+              <small>{u ? t.ultimoValor(formatoDias(u.req, lang), mesLargo(u.ym, lang)) : t.sinDato}</small>
+            </button>
+          );
+        })}
+      </div>
+      <p className="v-fine mb-2">{t.resaltar}.</p>
       <div ref={ref} className="relative w-full min-w-0">
         <svg width={ancho} height={alto} role="img" aria-label={`${t.tenTitulo}: ${esp[e]}`} onPointerMove={onMove} onPointerLeave={() => setHover(null)} className="block touch-pan-y">
           {pandemia[1] >= inicio && (
@@ -87,15 +101,15 @@ function Tendencia({ datos, tx }) {
           {referencia != null && (
             <g>
               <line x1={m.left} x2={m.left + w} y1={y(referencia)} y2={y(referencia)} stroke="var(--status-bad)" strokeWidth="2" strokeDasharray="6 4" />
-              <text x={m.left + 6} y={y(referencia) - 6} fontSize="12" fontWeight="700" fill="var(--status-bad)">{t.referencia(referencia)}</text>
             </g>
           )}
           {hover != null && <line x1={x(ymDe(hover))} x2={x(ymDe(hover))} y1={m.top} y2={m.top + h} stroke="var(--color-border-strong)" strokeDasharray="3 3" />}
-          {visibles.map((s) => tramos(s.puntos).map((tr) => (
+          {enOrden.map((s) => <g key={s.g} opacity={resaltada && resaltada !== s.g ? 0.22 : 1}>{tramos(s.puntos).map((tr) => (
             tr.length === 1
               ? <circle key={s.g + tr[0].ym} cx={x(tr[0].ym)} cy={y(tr[0].req)} r="2.5" fill={COLOR[s.g]} />
-              : <polyline key={s.g + tr[0].ym} points={tr.map((p) => `${x(p.ym)},${y(p.req)}`).join(' ')} fill="none" stroke={COLOR[s.g]} strokeWidth="2.25" strokeLinejoin="round" />
-          )))}
+              : <polyline key={s.g + tr[0].ym} points={tr.map((p) => `${x(p.ym)},${y(p.req)}`).join(' ')} fill="none" stroke={COLOR[s.g]} strokeWidth={resaltada === s.g ? 3.5 : 2.25} strokeLinejoin="round" />
+          ))}</g>)}
+          {referencia != null && <text x={m.left + 6} y={y(referencia) - 6} fontSize="12" fontWeight="700" fill="var(--status-bad)" stroke="var(--bg)" strokeWidth="4" paintOrder="stroke">{t.referencia(referencia)}</text>}
           {enHover.filter((z) => z.p.req != null).map(({ s, p }) => (
             <circle key={s.g} cx={x(p.ym)} cy={y(p.req)} r="5" fill="var(--color-bg)" stroke={COLOR[s.g]} strokeWidth="3" />
           ))}
@@ -152,7 +166,8 @@ function Calidad({ datos, tx }) {
   return (
     <>
       {datos.simulacion && <p className="ja-card mb-4 border-l-4 border-[var(--status-warn)] p-4 text-sm" role="note">{t.simulacion}</p>}
-      <div className="grid gap-4 md:grid-cols-2">
+      <p className="mb-3 font-bold">{t.fuentesBien(Object.values(datos.quality.sources).filter((s) => s.ok).length, Object.keys(datos.quality.sources).length)}</p>
+      <div className="grid items-start gap-4 md:grid-cols-3">
         {Object.entries(datos.quality.sources).map(([k, s]) => (
           <article key={k} className="ja-card grid gap-2 p-4 text-sm" aria-labelledby={`fuente-${k}`}>
             <h3 id={`fuente-${k}`} className="flex items-center gap-2 text-lg">
@@ -166,6 +181,9 @@ function Calidad({ datos, tx }) {
               </p>
             )}
             <p className="text-texto-suave">{t.revisado}: {fecha(s.checked_at)}</p>
+            <details className="v-tbl-d">
+            <summary>{t.verDetalle}<span className="sr-only"> · {s.name}</span></summary>
+            <div className="grid gap-2">
             {Object.keys(s.first_month ?? {}).length > 0 && (
               <p>{t.cubre}: {Object.entries(s.first_month).map(([r, ym]) => `${r === 'unico' ? '' : `${t.regimenCorto[r]}: `}${ym} → ${s.last_month[r]}`).join(' · ')}</p>
             )}
@@ -173,10 +191,13 @@ function Calidad({ datos, tx }) {
             {s.unsupported_files > 0 && <p>{t.formatoOtro(s.unsupported_files)}</p>}
             <p>{t.archivosFallidos}: {s.files_failed.length ? s.files_failed.map((f) => <span key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{f.period}</a> ({t.estadoArchivo[f.status] ?? f.status}) </span>) : t.ninguno}</p>
             <p><a href={s.source} target="_blank" rel="noreferrer">{t.verFuente.replace(' (PDF)', '')}</a></p>
+            </div>
+            </details>
           </article>
         ))}
       </div>
-      <h3 className="mt-8 text-xl">{t.banderasTitulo}</h3>
+      <details className="v-tbl-d mt-6">
+      <summary>{t.banderasTitulo}</summary>
       <p className="mt-1 text-sm text-texto-suave">{t.banderasTexto}</p>
       <div className="mt-3 overflow-x-auto" role="region" aria-label={t.banderasTitulo} tabIndex={0}>
         <table className="ja-table w-full text-sm">
@@ -194,6 +215,7 @@ function Calidad({ datos, tx }) {
           </tbody>
         </table>
       </div>
+      </details>
     </>
   );
 }
@@ -227,7 +249,8 @@ export default function SalaEps({ lang }) {
   const turno = turnos[i];
   const frescura = datos ? resumenMeses(ultimoMes(datos.quality), t, lang) : '';
   const opciones = useMemo(() => turnos.filter((x) => x.req != null).map((x) => ({
-    etiqueta: `${tx.esp[x.specialty]} · ${nombreGrupo(t, x.eps, x.regimen)} · ${formatoDias(x.req, lang)} d`,
+    grupo: tx.esp[x.specialty],
+    etiqueta: `${nombreGrupo(t, x.eps, x.regimen)} · ${formatoDias(x.req, lang)} d`,
     valor: x.req,
     valorTexto: formatoDias(x.req, lang),
   })), [turnos, tx, t, lang]);
@@ -271,7 +294,7 @@ export default function SalaEps({ lang }) {
                   <>
                     {turno.req == null ? t.sinDato : v.salaLeyenda(formatoDias(turno.req, lang), tx.esp[turno.specialty], nombreGrupo(t, turno.eps, turno.regimen))}
                     {(turno.req ?? 0) > 30 && ` · +${Math.round(turno.req) - 30}`}
-                    <br /><span className="opacity-70">{v.girar}</span>
+                    <br /><span>{v.girar}</span>
                   </>
                 )}
               />

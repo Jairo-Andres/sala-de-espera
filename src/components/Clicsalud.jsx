@@ -9,6 +9,8 @@ import Campo from './Campo.jsx';
 import { Lineas } from './Graficos.jsx';
 
 const ESPECIALIDADES = ['Medicina general', 'Odontología'];
+// La fuente escribe este departamento sin tilde; la consulta a la API usa el nombre original.
+const conTilde = (d) => (d === 'Quindio' ? 'Quindío' : d);
 const FUENTE = 'https://www.datos.gov.co/d/thui-g47e';
 
 /**
@@ -63,15 +65,15 @@ export default function Clicsalud() {
     { id: 'ponderado', etiqueta: t.ponderado, puntos: s.map((p) => ({ periodo: p.periodo, granularidad: p.granularidad, dias_espera: p.ponderado })) },
     { id: 'mediana', etiqueta: t.mediana, puntos: s.map((p) => ({ periodo: p.periodo, granularidad: p.granularidad, dias_espera: p.mediana })) },
   ] : [];
-  const lugar = estado.clave ? [estado.clave.ciudad, estado.clave.depto].filter(Boolean).join(', ') : '';
+  const lugar = estado.clave ? [estado.clave.ciudad, conTilde(estado.clave.depto)].filter(Boolean).join(', ') : '';
   const historico = s?.length > 0 && s.every((p) => p.historico);
   const ultimo = s?.[s.length - 1];
 
   return (
-    <Capitulo id="archivo" kicker={t.clKicker} titulo={t.clTitulo} texto={t.clTexto}>
+    <Capitulo id="archivo" kicker={t.clKicker} titulo={t.clTitulo} texto={t.clTexto} alt>
       <p className="max-w-2xl rounded-md border border-dashed border-borde-fuerte p-4 text-sm">{t.clAviso}</p>
       <form onSubmit={consultar} className="mt-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
-        <Campo etiqueta={t.departamento} value={depto} onChange={setDepto} opciones={[{ value: '', label: t.elegirDepto }, ...deptos.map((x) => ({ value: x, label: x }))]} />
+        <Campo etiqueta={t.departamento} value={depto} onChange={setDepto} opciones={[{ value: '', label: t.elegirDepto }, ...deptos.map((x) => ({ value: x, label: conTilde(x) }))]} />
         <Campo etiqueta={r.clCiudad} value={ciudad} onChange={setCiudad} opciones={[{ value: '', label: r.clTodas }, ...ciudades.map((x) => ({ value: x, label: x }))]} />
         <Campo etiqueta={t.especialidad} value={especialidad} onChange={setEspecialidad} opciones={ESPECIALIDADES.map((x) => ({ value: x, label: esp(x) }))} />
         <button type="submit" className="ja-btn ja-btn--primary" disabled={!depto || estado.cargando}>{t.ver}</button>

@@ -2,7 +2,7 @@ import { useLang } from '../lib/i18n.js';
 import { API_URL } from '../lib/api.js';
 import { PillEtl } from '../relevancia/AvisoEtl.jsx';
 
-export default function Pie({ estado, unidades }) {
+export default function Pie({ estado, unidades, eps = false }) {
   const { t, lang } = useLang();
   const lista = unidades ? [...unidades.values()].sort((a, b) => a.corto.localeCompare(b.corto, 'es')) : [];
   const carga = estado?.ultima_carga_etl?.fecha;
@@ -11,7 +11,7 @@ export default function Pie({ estado, unidades }) {
       <div className="mx-auto grid max-w-contenido gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 id="fuentes-titulo" className="text-2xl">{t.fuentesTitulo}</h2>
-          <p className="mt-3 max-w-xl text-texto-suave">{t.fuentesTexto}</p>
+          <p className="mt-3 max-w-xl text-texto-suave">{eps ? t.fuentesTextoEps : t.fuentesTexto}</p>
           {lista.length > 0 && (
             <ul className="mt-5 grid gap-2 text-sm">
               {lista.map((u) => (

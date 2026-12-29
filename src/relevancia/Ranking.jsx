@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { formatoDias, formatoPeriodo } from '../lib/datos.js';
 import Capitulo from '../components/Capitulo.jsx';
@@ -11,41 +11,51 @@ export default function Ranking({ ranking, unidades }) {
   const { t, lang, esp } = useLang();
   const r = R[lang];
   const { comparables, solas } = useMemo(() => separarRanking(ranking?.grupos ?? []), [ranking]);
+  const claveDe = (x) => `${x.especialidad}|${x.definicion}|${x.granularidad}`;
+  const repetida = (x) => comparables.filter((y) => y.especialidad === x.especialidad).length > 1;
+  const [sel, setSel] = useState(null);
+  const g = comparables.find((x) => claveDe(x) === sel) ?? comparables[0];
+  const max = g ? Math.max(...g.ranking.map((i) => i.dias_espera), 0.0001) : 1;
   const corto = (h) => unidades.get(h)?.corto ?? h;
 
   return (
-    <Capitulo id="ranking" kicker={r.rkKicker} titulo={r.rkTitulo} texto={r.rkTexto} alt>
+    <Capitulo id="ranking" kicker={r.rkKicker} titulo={r.rkTitulo} texto={r.rkTexto}>
       {comparables.length === 0 && solas.length === 0 && <p>{r.rkVacio}</p>}
-      <ul className="v-g2">
-        {comparables.map((g) => {
-          const max = Math.max(...g.ranking.map((i) => i.dias_espera), 0.0001);
-          const titulo = `${esp(g.especialidad)} · ${r.gran[g.granularidad]}, ${r.def[g.definicion]}`;
-          return (
-            <li key={`${g.especialidad}|${g.definicion}|${g.granularidad}`} className="v-card">
+      {g && (
+        <>
+          <div className="v-tabs" role="group" aria-label={r.rkElige}>
+            {comparables.map((x) => (
+              <button key={claveDe(x)} type="button" aria-pressed={x === g} onClick={() => setSel(claveDe(x))}>
+                {esp(x.especialidad)}{repetida(x) && ` · ${r.gran[x.granularidad]}, ${r.def[x.definicion]}`}
+              </button>
+            ))}
+          </div>
+          <div className="v-panel" aria-live="polite">
+            <div className="v-panel-h">
               <h3>{esp(g.especialidad)}</h3>
               <p className="flex flex-wrap gap-2">
                 <span className="v-chip v-chip--neutral">{r.gran[g.granularidad]}</span>
                 <span className="v-chip v-chip--neutral">{r.def[g.definicion]}</span>
                 <span className="v-chip v-chip--neutral">{r.rkUnidades(g.unidades)}</span>
               </p>
-              <ol className="v-rng v-rank" aria-label={titulo}>
-                {g.ranking.map((i) => (
-                  <li key={i.hospital_id} className="v-row">
-                    <span className="v-nm">
-                      {corto(i.hospital)}
-                      <small>{formatoPeriodo(i.periodo, g.granularidad, lang)}</small>
-                      {i.aviso && <span className="v-chip v-chip--warn">△ {t.porVerificar}</span>}
-                      <Viejo periodo={i.periodo} />
-                    </span>
-                    <span className="v-ax" aria-hidden="true"><i style={{ left: 0, width: `${Math.max(3, (i.dias_espera / max) * 100)}%` }} /></span>
-                    <span className="v-v">{formatoDias(i.dias_espera, lang)} {i.dias_espera === 1 ? t.dia : t.dias}</span>
-                  </li>
-                ))}
-              </ol>
-            </li>
-          );
-        })}
-      </ul>
+            </div>
+            <ol className="v-rng v-rank" aria-label={`${esp(g.especialidad)} · ${r.gran[g.granularidad]}, ${r.def[g.definicion]}`}>
+              {g.ranking.map((i) => (
+                <li key={i.hospital_id} className="v-row">
+                  <span className="v-nm">
+                    {corto(i.hospital)}
+                    <small>{formatoPeriodo(i.periodo, g.granularidad, lang)}</small>
+                    {i.aviso && <span className="v-chip v-chip--warn">△ {t.porVerificar}</span>}
+                    <Viejo periodo={i.periodo} />
+                  </span>
+                  <span className="v-ax" aria-hidden="true"><i style={{ left: 0, width: `${Math.max(3, (i.dias_espera / max) * 100)}%` }} /></span>
+                  <span className="v-v">{formatoDias(i.dias_espera, lang)} {i.dias_espera === 1 ? t.dia : t.dias}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
+      )}
       {solas.length > 0 && (
         <details className="v-callout mt-6">
           <summary>{r.rkSolas} ({solas.length})</summary>

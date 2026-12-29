@@ -7,13 +7,12 @@ import { Sala3D } from './Sala3D.jsx';
 import TurneroV2 from './TurneroV2.jsx';
 import Estimador from './Estimador.jsx';
 import { V2 } from './textos.js';
-import TuCiudad from '../relevancia/TuCiudad.jsx';
 import Viejo from '../relevancia/Viejo.jsx';
 
 const irA = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
 
 /** Portada v2 de la sala de hospitales: texto, sala 3D, turnero inclinado y franja de cifras. */
-export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, error, onReintentar, desde }) {
+export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, error, onReintentar }) {
   const { t, lang, esp } = useLang();
   const v = V2[lang];
   const reduce = useReducedMotion();
@@ -52,15 +51,8 @@ export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, e
     ];
   }, [datos, lang, v]);
 
-  const opciones = useMemo(() => turnos.map((r) => ({
-    etiqueta: `${esp(r.especialidad)} · ${datos?.unidades.get(r.hospital)?.corto ?? r.hospital} · ${formatoDias(r.dias_espera, lang)} d`,
-    valor: r.dias_espera,
-    valorTexto: formatoDias(r.dias_espera, lang),
-  })), [turnos, datos, lang, esp]);
-
   const u = turno && datos?.unidades.get(turno.hospital);
   return (
-    <>
       <div className="v-wrap">
         <section id="portada" className="v-hero" aria-labelledby="titulo">
           <div>
@@ -76,7 +68,7 @@ export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, e
                 dias={turno.dias_espera}
                 reduce={reduce}
                 etiqueta={v.salaEtiqueta}
-                leyenda={<>{v.salaLeyenda(formatoDias(turno.dias_espera, lang), esp(turno.especialidad), u?.corto ?? turno.hospital)}{Math.round(turno.dias_espera) > 30 && ` · ${t.masSillas(Math.round(turno.dias_espera) - 30)}`}<br /><span className="opacity-70">{v.girar}</span></>}
+                leyenda={<>{v.salaLeyenda(formatoDias(turno.dias_espera, lang), esp(turno.especialidad), u?.corto ?? turno.hospital)}{Math.round(turno.dias_espera) > 30 && ` · ${t.masSillas(Math.round(turno.dias_espera) - 30)}`}<br /><span>{v.girar}</span></>}
               />
             )}
           </div>
@@ -92,8 +84,17 @@ export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, e
           )}
         </section>
       </div>
-      {datos && <TuCiudad desde={desde} />}
-      {datos && <Estimador opciones={opciones} t={v} lang={lang} />}
-    </>
   );
+}
+
+/** Calculador de fecha de la sala de hospitales: especialidad y luego unidad. */
+export function EstimadorHosp({ turnos, unidades }) {
+  const { lang, esp } = useLang();
+  const opciones = useMemo(() => turnos.map((r) => ({
+    grupo: esp(r.especialidad),
+    etiqueta: `${unidades.get(r.hospital)?.corto ?? r.hospital} · ${formatoDias(r.dias_espera, lang)} d`,
+    valor: r.dias_espera,
+    valorTexto: formatoDias(r.dias_espera, lang),
+  })), [turnos, unidades, lang, esp]);
+  return <Estimador opciones={opciones} t={V2[lang]} lang={lang} />;
 }

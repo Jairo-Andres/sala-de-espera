@@ -42,6 +42,9 @@ export default function TuCiudad({ desde }) {
     () => [...estado.items].sort((a, b) => b.dias_espera - a.dias_espera),
     [estado.items],
   );
+  const medida = (i) => `${r.gran[i.granularidad]} · ${r.def[i.definicion]} · ${i.metodo === 'simple' ? r.tcSimple : r.tcPonderado}`;
+  // Si todas las tarjetas miden igual, se dice una sola vez arriba.
+  const comun = items.length > 1 && items.every((i) => medida(i) === medida(items[0])) ? medida(items[0]) : null;
   const opciones = (lista.length ? lista : [ciudad]).map((c) => ({ value: c, label: c }));
 
   return (
@@ -58,6 +61,7 @@ export default function TuCiudad({ desde }) {
         <div aria-live="polite" aria-busy={estado.cargando}>
           {estado.error && <p role="alert">{r.errorCorto}</p>}
           {!estado.cargando && !estado.error && items.length === 0 && <p>{r.tcVacio}</p>}
+          {comun && <p className="v-fine v-ciudad-comun">{r.tcComun(comun)}</p>}
           {items.length > 0 && (
             <ul className="v-ciudad-lista">
               {items.map((i) => (
@@ -65,10 +69,10 @@ export default function TuCiudad({ desde }) {
                   <span className="v-k">{esp(i.grupo.especialidad)}</span>
                   <b>{formatoDias(i.dias_espera, lang)} <small>{i.dias_espera === 1 ? t.dia : t.dias}</small></b>
                   <p className="v-fine">
-                    {r.gran[i.granularidad]} · {r.def[i.definicion]} · {r.tcUnidades(i.unidades)}
+                    {r.tcUnidades(i.unidades)}
                     {i.citas ? ` · ${formatoEntero(i.citas, lang)} ${t.citas.toLowerCase()}` : ''}
                   </p>
-                  <p className="v-fine">{i.metodo === 'simple' ? r.tcSimple : r.tcPonderado}</p>
+                  {!comun && <p className="v-fine">{medida(i)}</p>}
                 </li>
               ))}
             </ul>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLang } from '../lib/i18n.js';
-import { useReducedMotion } from '../lib/hooks.js';
+import { useMedia, useReducedMotion } from '../lib/hooks.js';
 import { coberturaEspecialidades, formatoDias, formatoPeriodo, ultimoPorUnidad } from '../lib/datos.js';
 import { Fila3D } from '../v2/Sala3D.jsx';
 import { V2 } from '../v2/textos.js';
@@ -24,6 +24,8 @@ export default function Fila({ registros, unidades }) {
   const { t, lang, esp } = useLang();
   const v = V2[lang];
   const reduce = useReducedMotion();
+  // En pantallas angostas los nombres de la escena 3D se enciman; la lista de sillas dice lo mismo.
+  const ancha = useMedia('(min-width: 641px)');
   const opciones = useMemo(
     () => coberturaEspecialidades(registros).filter((o) => o.especialidad !== 'Todas las especialidades'),
     [registros],
@@ -48,7 +50,7 @@ export default function Fila({ registros, unidades }) {
         />
         <p className="pb-2 text-sm text-texto-suave">{t.unidadesPublican(filas.length)} · {t.sillaLeyenda}</p>
       </div>
-      <Fila3D valores={valores} nombres={nombres} cols={COLS} reduce={reduce} etiqueta={v.filaEtiqueta(esp(especialidad))} leyenda={v.filaLeyenda} />
+      {ancha && <Fila3D valores={valores} nombres={nombres} cols={COLS} reduce={reduce} etiqueta={v.filaEtiqueta(esp(especialidad))} leyenda={v.filaLeyenda} />}
       <ol className="v-queue mt-5">
         {filas.map((f, k) => {
           const u = unidades.get(f.hospital);
@@ -72,7 +74,7 @@ export default function Fila({ registros, unidades }) {
           );
         })}
       </ol>
-      <p className="v-fine mt-4">△ {t.asumidaMarca}: {t.estadoDef.asumida}</p>
+      <p className="v-fine mt-4">△ {t.asumidaNota}</p>
     </Capitulo>
   );
 }

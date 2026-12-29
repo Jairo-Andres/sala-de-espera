@@ -24,7 +24,12 @@ export function motivosSinDato(punto) {
 }
 
 export function advertencias(punto) {
-  return (punto?.flags ?? []).filter((f) => f.severity === 'advertencia' && f.code !== 'desired_unreliable_source');
+  const vistos = new Set();
+  return (punto?.flags ?? [])
+    .filter((f) => f.severity === 'advertencia' && f.code !== 'desired_unreliable_source')
+    // La misma regla se aplica al promedio y al promedio de las esperas máximas: son avisos distintos.
+    .map((f) => (f.code === 'avg_over_60' && f.detail?.startsWith('avg_of_max') ? { ...f, code: 'max_over_60' } : f))
+    .filter((f) => !vistos.has(f.code) && vistos.add(f.code));
 }
 
 /** Meses en que la EPS publicó cifras idénticas a las de otro mes: [{ eps, regimen, meses: ['2026-06', '2026-07'] }]. */

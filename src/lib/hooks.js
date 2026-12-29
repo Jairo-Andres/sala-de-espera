@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function useReducedMotion() {
-  const q = '(prefers-reduced-motion: reduce)';
-  const [reduce, setReduce] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
+
+/** true mientras se cumple la media query. */
+export function useMedia(q) {
+  const [cumple, setCumple] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
   useEffect(() => {
     const mq = window.matchMedia(q);
-    const on = () => setReduce(mq.matches);
+    const on = () => setCumple(mq.matches);
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduce;
+  }, [q]);
+  return cumple;
 }
 
 /** Ancho de un contenedor, para dibujar los SVG al tamaño real (mobile-first). */
