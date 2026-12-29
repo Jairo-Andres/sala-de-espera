@@ -33,7 +33,10 @@ Shares the portfolio's visual identity ("Rutas + Cota", route **D** Data). Mobil
 npm install
 npm run dev
 npm test
+npm run e2e   # browser tests (first time: npx playwright install chromium)
 ```
+
+Browser tests run the production build at desktop and phone sizes against recorded API responses; refresh them with `npm run e2e:grabar` when an endpoint changes.
 
 Uses the Render API by default; set `VITE_API_URL` in `.env` to change it.
 

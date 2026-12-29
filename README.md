@@ -56,7 +56,10 @@ Requisitos: Node 20.19 o superior (o 22.12 en adelante).
 npm install
 npm run dev          # http://localhost:5173
 npm test             # pruebas de las funciones de datos
+npm run e2e          # pruebas de navegador (la primera vez: npx playwright install chromium)
 ```
+
+Las pruebas de navegador abren la versión compilada en tamaño de escritorio y de celular, con respuestas guardadas de la API. Si cambia un endpoint, se actualizan con `npm run e2e:grabar`.
 
 Usa la API pública por defecto. Para apuntar a otra, copia `.env.example` a `.env` y cambia `VITE_API_URL`.
 

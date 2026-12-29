@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:grabar": "node e2e/grabar.mjs",
     "audit": "node scripts/auditar.mjs"
   },
   "dependencies": {
