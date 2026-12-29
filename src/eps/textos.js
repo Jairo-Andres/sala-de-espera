@@ -42,7 +42,7 @@ export const T = {
     titulo: 'La sala de las EPS',
     subtitulo:
       'Cada mes, las EPS deben publicar cuántos días tardan en asignar una cita con especialista (Resolución 1552 de 2013). Esto es lo que reportan Nueva EPS, Salud Total y EPS Sura, mes a mes y por especialidad.',
-    frescura: (lista) => `Esta sala es mensual y llega a ${lista}. La sala de hospitales es semestral (último dato: 2024-S2).`,
+    frescura: (lista) => `Esta sala es mensual y llega a ${lista}. En la sala de hospitales cada unidad publica a su ritmo: por mes, trimestre o semestre.`,
     actualizado: 'Última actualización de los datos',
     cargando: 'Cargando los datos de las EPS…',
     errorCarga: 'No se pudo leer el archivo de datos de esta sala. Inténtalo de nuevo.',
@@ -129,6 +129,7 @@ export const T = {
     // Tendencia
     tenKicker: 'Capítulo 3',
     tenTitulo: 'Mes a mes',
+    mesesIdenticos: (quien, meses) => `${quien}: publicó cifras idénticas para ${meses.join(' y ')}. No se sabe cuál es el mes correcto.`,
     tenTexto:
       'Días desde la solicitud, según cada EPS. EPS Sura publica desde enero de 2013, Nueva EPS desde 2015 (contributivo) y 2016 (subsidiado), y Salud Total con su formato actual desde octubre de 2024. Los huecos son meses sin dato o que no superaron las validaciones.',
     especialidad: 'Especialidad',
@@ -186,7 +187,7 @@ export const T = {
     titulo: 'The insurers’ waiting room',
     subtitulo:
       'Every month, Colombian health insurers (EPS) must publish how many days it takes them to assign a specialist appointment (Resolution 1552 of 2013). This is what Nueva EPS, Salud Total and EPS Sura report, month by month and by specialty.',
-    frescura: (lista) => `This room is monthly and goes up to ${lista}. The hospitals room is half-yearly (latest: H2 2024).`,
+    frescura: (lista) => `This room is monthly and goes up to ${lista}. In the hospitals room each unit publishes at its own pace: monthly, quarterly or half-yearly.`,
     actualizado: 'Data last updated',
     cargando: 'Loading insurer data…',
     errorCarga: "We couldn't read this room's data file. Please try again.",
@@ -268,6 +269,7 @@ export const T = {
     colReferencia: 'Reference',
     tenKicker: 'Chapter 3',
     tenTitulo: 'Month by month',
+    mesesIdenticos: (quien, meses) => `${quien}: published identical figures for ${meses.join(' and ')}. It is unknown which month is correct.`,
     tenTexto:
       'Days from the request, as reported by each insurer. EPS Sura publishes from January 2013, Nueva EPS from 2015 (contributory) and 2016 (subsidized), and Salud Total in its current format from October 2024. Gaps are months with no data or that failed validation.',
     especialidad: 'Specialty',
@@ -336,6 +338,7 @@ export const BANDERA = {
     period_mismatch: 'El PDF dice otro mes',
     regimen_mismatch: 'El PDF dice otro régimen',
     duplicate_source_file: 'El mismo archivo publicado para dos meses',
+    duplicate_month_content: 'La EPS publicó cifras idénticas para dos meses: uno de los dos puede estar mal',
     avg_over_60: 'Promedio mayor de 60 días: inusualmente alto, se muestra tal como lo reporta la EPS',
     small_sample: 'Menos de 30 citas en el mes',
     jump_vs_prev_month: 'Más del doble (o menos de la mitad) que el mes anterior',
@@ -368,6 +371,7 @@ export const BANDERA = {
     period_mismatch: 'The PDF states another month',
     regimen_mismatch: 'The PDF states another scheme',
     duplicate_source_file: 'Same file published for two months',
+    duplicate_month_content: 'The insurer published identical figures for two months: one of them may be wrong',
     avg_over_60: 'Average above 60 days: unusually high, shown as the insurer reports it',
     small_sample: 'Fewer than 30 appointments in the month',
     jump_vs_prev_month: 'More than double (or less than half) the previous month',

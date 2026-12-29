@@ -64,6 +64,7 @@ export default function Fila({ registros, unidades }) {
                 <small>
                   {formatoPeriodo(f.periodo, f.granularidad, lang)}
                   {u?.estadoDefinicion === 'asumida' && ` · △ ${t.asumidaMarca}`}
+                  {f.aviso && ` · △ ${t.porVerificar}`}
                   {n > COLS && ` · ${t.masSillas(n - COLS)}`}
                 </small>
               </div>

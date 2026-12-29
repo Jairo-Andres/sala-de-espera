@@ -23,7 +23,8 @@ from pathlib import Path
 from . import config, construir, descargar, extraer, parser_nueva_eps, parser_salud_total, parser_sura, publicar, validar
 from .parser_nueva_eps import FormatoInesperado
 
-CRUCE = {"jump_vs_prev_month", "volume_jump", "regional_outlier", "national_sum_mismatch", "context"}
+CRUCE = {"jump_vs_prev_month", "volume_jump", "regional_outlier", "national_sum_mismatch", "duplicate_month_content",
+         "context"}
 
 
 def ahora():
@@ -103,10 +104,10 @@ def codigo_error_indice(e: Exception) -> str:
     return "unreachable"
 
 
-def conservar_previos(estado: dict, previos_por_url: dict, e: Exception) -> list:
-    """Si la página índice no responde, se conservan los registros ya publicados de esa EPS en vez de
+def conservar_previos(estado: dict, previos_por_url: dict, e: Exception, que: str = "No se pudo leer la página índice") -> list:
+    """Si la fuente no responde, se conservan los registros ya publicados de esa EPS en vez de
     borrarlos (antes, un 403 dejaba la sala sin la EPS). La fuente queda marcada como no al día."""
-    estado["error"] = f"No se pudo leer la página índice: {e!r}"
+    estado["error"] = f"{que}: {e!r}"
     estado["error_code"] = codigo_error_indice(e)
     regs = [r for lista in previos_por_url.values() for r in lista]
     for r in regs:
@@ -256,7 +257,8 @@ def procesar_salud_total(offline: bool, previos_por_url: dict, incremental: bool
     return registros, estado, formato_roto
 
 
-def procesar_sura(offline: bool):
+def procesar_sura(offline: bool, previos_por_url: dict):
+    """Toda la historia de Sura viene en un solo PDF: si falla la descarga o la lectura, se conserva lo publicado."""
     url = config.FUENTES["sura"]["pdf"]
     estado = {"name": config.FUENTES["sura"]["nombre"], "pdf_url": url, "checked_at": ahora(),
               "responded": False, "error": None, "files": []}
@@ -264,22 +266,22 @@ def procesar_sura(offline: bool):
         if offline:
             pdf, _ = descargar._ruta_cache(url)
             if not pdf.exists():
-                estado["error"] = "Sin copia en caché (modo offline)"
-                return [], estado, False
+                raise FileNotFoundError("sin copia en caché (modo offline)")
             arch = descargar.descargar(url, usar_cache=True)
         else:
             arch = descargar.descargar(url, usar_cache=False)  # el PDF se sobrescribe cada mes
         estado["responded"] = True
     except Exception as e:  # noqa: BLE001
-        estado["error"] = f"No se pudo descargar el PDF: {e!r}"
-        return [], estado, False
+        return conservar_previos(estado, previos_por_url, e, "No se pudo descargar el PDF"), estado, False
     info = {"period": "acumulado", "url": url, "sha256": arch.sha256, "retrieved_at": arch.retrieved_at, "status": "ok"}
     estado["files"].append(info)
     try:
         res = parser_sura.parsear(extraer.lineas_pdf(arch.contenido))
     except FormatoInesperado as ex:
         info.update(status="format_error", error=str(ex))
-        return [], estado, True
+        regs = conservar_previos(estado, previos_por_url, ex, "El PDF cambió de formato")
+        estado["error_code"] = "format"
+        return regs, estado, True
     estado["parser_notes"] = res.notas
     fuente = {"url": url, "sha256": arch.sha256, "retrieved_at": arch.retrieved_at}
     return construir.desde_sura(res, fuente), estado, False
@@ -344,20 +346,14 @@ def main(argv=None):
     if (config.DATA_DIR / "estado_fuentes.json").exists():
         estado_previo = json.loads((config.DATA_DIR / "estado_fuentes.json").read_text(encoding="utf-8"))
 
-    previos_por_url = defaultdict(list)
+    previos_de = {eps: defaultdict(list) for eps in config.FUENTES}
     for r in previos:
-        if r["eps"] == "nueva_eps":
-            r["quality_flags"] = [b for b in r["quality_flags"] if validar.codigo(b) not in CRUCE]
-            previos_por_url[r["source_url"]].append(r)
+        r["quality_flags"] = [b for b in r["quality_flags"] if validar.codigo(b) not in CRUCE]
+        previos_de[r["eps"]][r["source_url"]].append(r)
 
-    regs_ne, est_ne, roto_ne = procesar_nueva_eps(a.offline, previos_por_url, a.incremental)
-    previos_st = defaultdict(list)
-    for r in previos:
-        if r["eps"] == "salud_total":
-            r["quality_flags"] = [b for b in r["quality_flags"] if validar.codigo(b) not in CRUCE]
-            previos_st[r["source_url"]].append(r)
-    regs_st, est_st, roto_st = procesar_salud_total(a.offline, previos_st, a.incremental)
-    regs_su, est_su, roto_su = procesar_sura(a.offline)
+    regs_ne, est_ne, roto_ne = procesar_nueva_eps(a.offline, previos_de["nueva_eps"], a.incremental)
+    regs_st, est_st, roto_st = procesar_salud_total(a.offline, previos_de["salud_total"], a.incremental)
+    regs_su, est_su, roto_su = procesar_sura(a.offline, previos_de["sura"])
 
     for r in regs_ne + regs_st + regs_su:
         if not r.pop("_reusado", False) and not r.pop("_validado", False):  # los reutilizados ya pasaron estas reglas al publicarse

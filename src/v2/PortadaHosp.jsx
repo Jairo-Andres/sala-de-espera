@@ -31,6 +31,7 @@ export default function PortadaHosp({ datos, turnos, iTurno, setITurno, etapa, e
       chip: (
         <>
           {u?.estadoDefinicion === 'asumida' && <span className="v-chip v-chip--warn">△ {t.asumidaMarca}</span>}
+          {r.aviso && <span className="v-chip v-chip--warn">△ {t.porVerificar}</span>}
           <Viejo periodo={r.periodo} />
         </>
       ),

@@ -27,6 +27,20 @@ export function advertencias(punto) {
   return (punto?.flags ?? []).filter((f) => f.severity === 'advertencia' && f.code !== 'desired_unreliable_source');
 }
 
+/** Meses en que la EPS publicó cifras idénticas a las de otro mes: [{ eps, regimen, meses: ['2026-06', '2026-07'] }]. */
+export function mesesIdenticos(series) {
+  const out = new Map();
+  for (const s of series) {
+    for (const p of s.puntos) {
+      const f = p.flags?.find((x) => x.code === 'duplicate_month_content');
+      if (!f) continue;
+      const meses = [p.ym, ...f.detail.split(',')].sort();
+      out.set(`${s.eps}|${s.regimen}|${meses}`, { eps: s.eps, regimen: s.regimen, meses });
+    }
+  }
+  return [...out.values()];
+}
+
 /** Último mes con dato por EPS y régimen, para la nota de frescura. */
 export function ultimoMes(calidad) {
   const out = [];

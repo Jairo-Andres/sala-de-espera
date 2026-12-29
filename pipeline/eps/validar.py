@@ -40,6 +40,7 @@ ADVERTENCIAS = {
     "total_row_mismatch",
     "desired_unreliable_source",
     "fractional_appointments",
+    "duplicate_month_content",
 }
 NOTAS = {"context"}
 
@@ -193,11 +194,35 @@ def validar_conjunto(registros):
             if suma != nat["appointments_total"]:
                 _agregar(nat, f"national_sum_mismatch:{suma:g}")
 
+    _marcar_meses_identicos(registros)
+
     # Contexto: los meses de confinamiento por la pandemia (se anota, no se elimina).
     for r in registros:
         if r["year"] == 2020 and 3 <= r["month"] <= 6:
             _agregar(r, "context:pandemia_covid19")
     return registros
+
+
+def _marcar_meses_identicos(registros):
+    """Dos meses con exactamente las mismas citas y días en todas las especialidades: la EPS publicó dos veces
+    el mismo contenido, aunque los PDF sean distintos. No se sabe cuál mes es el correcto: se avisa en ambos."""
+    meses = defaultdict(list)
+    for r in registros:
+        if r["geo_level"] == "national" and r["specialty"] and r["appointments_total"] and r["sum_days_request"] is not None:
+            meses[(r["eps"], r["regimen"], r["year"], r["month"])].append(
+                (r["specialty"], r["appointments_total"], r["sum_days_request"]))
+    iguales = defaultdict(list)
+    for (eps, regimen, y, m), valores in meses.items():
+        if len(valores) >= config.MIN_SERIES_MES_IDENTICO:
+            iguales[(eps, regimen, tuple(sorted(valores)))].append((y, m))
+    otros = {}
+    for (eps, regimen, _), periodos in iguales.items():
+        for y, m in periodos if len(periodos) > 1 else []:
+            otros[(eps, regimen, y, m)] = ",".join(f"{a}-{b:02d}" for a, b in sorted(periodos) if (a, b) != (y, m))
+    for r in registros:
+        detalle = otros.get((r["eps"], r["regimen"], r["year"], r["month"]))
+        if detalle and r["geo_level"] in ("national", "department"):
+            _agregar(r, f"duplicate_month_content:{detalle}")
 
 
 def es_publicable(r, campo="avg_request_calc"):

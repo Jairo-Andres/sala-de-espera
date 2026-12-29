@@ -133,6 +133,7 @@ export const T = {
     soloMensual: 'Solo las unidades que publican por mes.',
     porEspTexto: 'Último dato de cada unidad. Compara órdenes de magnitud, no diferencias pequeñas.',
     asumidaMarca: 'definición asumida',
+    porVerificar: 'dato por verificar: cambio inusual',
     // Clicsalud
     clKicker: 'Archivo',
     clTitulo: 'Clicsalud, 2016 a 2021',
@@ -266,6 +267,7 @@ export const T = {
     soloMensual: 'Only units that publish monthly.',
     porEspTexto: "Each unit's latest value. Compare orders of magnitude, not small differences.",
     asumidaMarca: 'assumed definition',
+    porVerificar: 'to be verified: unusual change',
     clKicker: 'Archive',
     clTitulo: 'Clicsalud, 2016 to 2021',
     clTexto:

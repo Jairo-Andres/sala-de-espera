@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filasDepartamento, frenteAReferencia, motivosSinDato, ordenarTurnos, tramos } from './datos.js';
+import { filasDepartamento, frenteAReferencia, mesesIdenticos, motivosSinDato, ordenarTurnos, tramos } from './datos.js';
 
 describe('sala de las EPS', () => {
   it('ordena turnos por especialidad y luego Sura, contributivo, subsidiado', () => {
@@ -36,5 +36,13 @@ describe('sala de las EPS', () => {
   it('pone los departamentos sin dato al final', () => {
     const f = filasDepartamento({ '2026-08': [{ dept: 'a', req: null }, { dept: 'b', req: 2 }, { dept: 'c', req: 9 }] }, '2026-08');
     expect(f.map((x) => x.dept)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('avisa una sola vez por cada par de meses con cifras idénticas', () => {
+    const flag = (detail) => [{ code: 'duplicate_month_content', detail, severity: 'advertencia' }];
+    const series = [{ eps: 'salud_total', regimen: 'subsidiado', puntos: [
+      { ym: '2026-05', flags: [] }, { ym: '2026-06', flags: flag('2026-07') }, { ym: '2026-07', flags: flag('2026-06') },
+    ] }];
+    expect(mesesIdenticos(series)).toEqual([{ eps: 'salud_total', regimen: 'subsidiado', meses: ['2026-06', '2026-07'] }]);
   });
 });

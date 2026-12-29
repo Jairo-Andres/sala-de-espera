@@ -8,7 +8,7 @@ import { Sala3D } from '../v2/Sala3D.jsx';
 import TurneroV2 from '../v2/TurneroV2.jsx';
 import Estimador from '../v2/Estimador.jsx';
 import { V2 } from '../v2/textos.js';
-import { mesAbs, motivosSinDato, ORDEN_ESPECIALIDADES, ordenarTurnos, simularFuenteCaida, tramos, ultimoMes, urlDatos } from './datos.js';
+import { mesAbs, mesesIdenticos, motivosSinDato, ORDEN_ESPECIALIDADES, ordenarTurnos, simularFuenteCaida, tramos, ultimoMes, urlDatos } from './datos.js';
 import { EPS, mesLargo } from './textos.js';
 import { COLOR, grupo, irA, nombreGrupo, resumenMeses, useTextos, vistaTurnos } from './comun.jsx';
 import Referencia from './Referencia.jsx';
@@ -110,6 +110,11 @@ function Tendencia({ datos, tx }) {
           </div>
         )}
       </div>
+      {mesesIdenticos(visibles).map((d) => (
+        <p key={`${d.eps}${d.regimen}${d.meses}`} className="mt-2 text-sm">
+          <span aria-hidden="true">△ </span>{t.mesesIdenticos(nombreGrupo(t, d.eps, d.regimen), d.meses.map((ym) => mesLargo(ym, lang)))}
+        </p>
+      ))}
       <details className="mt-4">
         <summary className="cursor-pointer font-bold">{t.refTabla}</summary>
         <div className="mt-3 max-h-96 overflow-auto" role="region" aria-label={`${t.tenTitulo}: ${esp[e]}`} tabIndex={0}>

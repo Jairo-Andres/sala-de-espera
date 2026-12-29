@@ -52,6 +52,13 @@ class ResultadoSura:
     notas: list
 
 
+def _numeros_finales(toks: list[str]) -> int:
+    n = 0
+    while n < len(toks) and texto.es_numero_laxo(toks[-1 - n]):
+        n += 1
+    return n
+
+
 def _leer_filas(lineas: list[str]):
     inicio = next((i for i, l in enumerate(lineas) if l.startswith("SFAFS Sumatoria")), None)
     if inicio is None:
@@ -71,14 +78,21 @@ def _leer_filas(lineas: list[str]):
             if not bloques:
                 raise FormatoInesperado("Fila de datos antes de la primera etiqueta de mes")
             toks = l.split()
-            n = 0
-            while n < len(toks) and texto.es_numero_laxo(toks[-1 - n]):
-                n += 1
+            n = _numeros_finales(toks)
             nombre = " ".join(toks[: len(toks) - n])
             fila = FilaSura(texto.especialidad(nombre), nombre, toks[len(toks) - n:])
             bloques[-1].filas.append(fila)
             continue
         toks = l.split()
+        # El nombre puede venir partido en dos líneas: "Consulta Medicina" / "General 635.020 ...".
+        # Solo se une si el resultado es una especialidad conocida; si no, sigue siendo "sin dato".
+        if fila is not None and fila.specialty is None and not fila.tokens:
+            n = _numeros_finales(toks)
+            nombre = f"{fila.specialty_raw} {' '.join(toks[: len(toks) - n])}"
+            if n < len(toks) and texto.especialidad(nombre):
+                fila.specialty, fila.specialty_raw = texto.especialidad(nombre), nombre
+                fila.tokens = toks[len(toks) - n:]
+                continue
         if fila is not None and toks and all(texto.es_numero_laxo(t) for t in toks):
             fila.tokens += toks
         else:

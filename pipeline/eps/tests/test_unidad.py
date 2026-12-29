@@ -192,6 +192,17 @@ class Reglas(unittest.TestCase):
         self.assertIn("jump_vs_prev_month:request", b["quality_flags"])
         self.assertNotIn("jump_vs_prev_month:request", c["quality_flags"])
 
+    def test_meses_con_contenido_identico(self):
+        def mes(month, extra=0):
+            return [_base(month=month, specialty=e, appointments_total=100 + i + extra, sum_days_request=500 + i)
+                    for i, e in enumerate(("pediatria", "odontologia", "ginecologia"))]
+        junio, julio, agosto = mes(6), mes(7), mes(8, extra=1)
+        validar.validar_conjunto(junio + julio + agosto)
+        self.assertTrue(all("duplicate_month_content:2026-07" in r["quality_flags"] for r in junio))
+        self.assertTrue(all("duplicate_month_content:2026-06" in r["quality_flags"] for r in julio))
+        self.assertFalse(any(validar.codigo(b) == "duplicate_month_content" for r in agosto for b in r["quality_flags"]))
+        self.assertEqual(validar.severidad("duplicate_month_content:2026-07"), "advertencia")
+
     def test_severidades(self):
         self.assertEqual(validar.severidad("negative_days:x"), "bloqueante")
         self.assertEqual(validar.severidad("small_sample"), "advertencia")
@@ -231,6 +242,20 @@ class ParserSura(unittest.TestCase):
         self.assertEqual((ped_mar["appointments_total"], ped_mar["sum_days_request"]), (7584, 36216))
         self.assertIsNone(ped_mar["sum_days_desired"])
 
+    def test_nombre_partido_en_dos_lineas(self):
+        # Así vino Medicina General en noviembre de 2026.
+        lineas = SURA + ["Consulta Medicina", "General 635.020 1.825.877 2.500.000 2,88 14,9", "0 3,61 234.853"]
+        regs = construir.desde_sura(parser_sura.parsear(lineas), FUENTE)
+        self.assertEqual((regs[-1]["specialty"], regs[-1]["appointments_total"], regs[-1]["sum_days_request"]),
+                         ("medicina_general", 635020, 1825877))
+        self.assertEqual(regs[-2]["specialty"], "pediatria")
+
+    def test_nombre_partido_desconocido_sigue_sin_dato(self):
+        lineas = SURA + ["Consulta Medicina", "Nuclear 635.020 1.825.877 2.500.000 2,88 14,9", "0 3,61 234.853"]
+        r = construir.desde_sura(parser_sura.parsear(lineas), FUENTE)[-1]
+        self.assertIsNone(r["specialty"])
+        self.assertIn("column_count:0", r["quality_flags"])
+
     def test_mes_faltante_bloquea(self):
         sin_febrero = SURA[:5] + SURA[11:]
         res = parser_sura.parsear(sin_febrero)
@@ -262,6 +287,21 @@ class TestIndiceCaido(unittest.TestCase):
         self.assertEqual(estado["error_code"], "blocked")
         self.assertTrue(estado["stale"])
         self.assertIn("403", estado["error"])
+
+    def test_sura_conserva_previos_si_falla_la_descarga_o_el_formato(self):
+        from unittest import mock
+
+        from pipeline.eps import run
+        previos = {"u": [{"year": 2026, "month": 11}]}
+        with mock.patch.object(run.descargar, "descargar", side_effect=TimeoutError()):
+            regs, estado, roto = run.procesar_sura(False, previos)
+        self.assertEqual((len(regs), estado["stale"], estado["error_code"], roto), (1, True, "unreachable", False))
+
+        archivo = mock.Mock(sha256="s", retrieved_at="t", contenido=b"")
+        with mock.patch.object(run.descargar, "descargar", return_value=archivo), \
+                mock.patch.object(run.extraer, "lineas_pdf", return_value=["otro formato"]):
+            regs, estado, roto = run.procesar_sura(False, previos)
+        self.assertEqual((len(regs), estado["stale"], estado["error_code"], roto), (1, True, "format", True))
 
     def test_codigos(self):
         from pipeline.eps import run

@@ -34,6 +34,7 @@ export default function Ranking({ ranking, unidades }) {
                     <span className="v-nm">
                       {corto(i.hospital)}
                       <small>{formatoPeriodo(i.periodo, g.granularidad, lang)}</small>
+                      {i.aviso && <span className="v-chip v-chip--warn">△ {t.porVerificar}</span>}
                       <Viejo periodo={i.periodo} />
                     </span>
                     <span className="v-ax" aria-hidden="true"><i style={{ left: 0, width: `${Math.max(3, (i.dias_espera / max) * 100)}%` }} /></span>
@@ -64,7 +65,7 @@ export default function Ranking({ ranking, unidades }) {
                   <tr key={`${i.especialidad}|${i.definicion}|${i.granularidad}|${i.hospital_id}`}>
                     <td>{esp(i.especialidad)}{i.definicion !== 'solicitud' && <span className="v-fine"> · {r.def[i.definicion]}</span>}</td>
                     <td>{corto(i.hospital)}</td>
-                    <td className="whitespace-nowrap">{formatoPeriodo(i.periodo, i.granularidad, lang)} <Viejo periodo={i.periodo} /></td>
+                    <td className="whitespace-nowrap">{formatoPeriodo(i.periodo, i.granularidad, lang)} {i.aviso && <span className="v-chip v-chip--warn">△ {t.porVerificar}</span>} <Viejo periodo={i.periodo} /></td>
                     <td className="is-num">{formatoDias(i.dias_espera, lang)}</td>
                   </tr>
                 ))}

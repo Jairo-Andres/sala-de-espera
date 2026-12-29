@@ -123,4 +123,5 @@ ESTANDARES = {
 TOLERANCIA_PROMEDIO = 0.05  # días
 UMBRAL_PROMEDIO_ALTO = 60  # días
 UMBRAL_MUESTRA_PEQUENA = 30  # citas
+MIN_SERIES_MES_IDENTICO = 3  # especialidades iguales para decir que dos meses traen el mismo contenido
 FACTOR_SALTO = 2.0  # más del doble (o menos de la mitad) frente al mes anterior
