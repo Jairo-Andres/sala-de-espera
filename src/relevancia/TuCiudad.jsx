@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { resumen } from '../lib/api.js';
 import { formatoDias, formatoEntero } from '../lib/datos.js';
+import { useOpcion } from '../lib/enlace.js';
+import Compartir from '../components/Compartir.jsx';
 import Campo from '../components/Campo.jsx';
 import { TIPOS_PROPIOS, ciudades as listaCiudades } from './datos.js';
 import { R } from './textos.js';
@@ -13,17 +15,14 @@ export default function TuCiudad({ desde }) {
   const { t, lang, esp } = useLang();
   const r = R[lang];
   const [lista, setLista] = useState([]);
-  const [ciudad, setCiudad] = useState(CIUDAD_DEFECTO);
+  const defecto = !lista.length || lista.includes(CIUDAD_DEFECTO) ? CIUDAD_DEFECTO : lista[0];
+  const [ciudad, setCiudad] = useOpcion('ciudad', lista, defecto);
   const [estado, setEstado] = useState({ cargando: true, error: false, items: [] });
 
   useEffect(() => {
     const ctrl = new AbortController();
     resumen({ agrupar_por: 'municipio', tipo: TIPOS_PROPIOS, desde_anio: desde, limit: 1000 }, { signal: ctrl.signal })
-      .then((d) => {
-        const l = listaCiudades(d.items);
-        setLista(l);
-        setCiudad((c) => (l.includes(c) ? c : l.includes(CIUDAD_DEFECTO) ? CIUDAD_DEFECTO : l[0] ?? c));
-      })
+      .then((d) => setLista(listaCiudades(d.items)))
       .catch(() => { if (!ctrl.signal.aborted) setLista([]); });
     return () => ctrl.abort();
   }, [desde]);
@@ -78,6 +77,7 @@ export default function TuCiudad({ desde }) {
             </ul>
           )}
         </div>
+        <Compartir id="tu-ciudad" params={{ ciudad }} que={r.tcTitulo(ciudad)} />
       </div>
     </section>
   );

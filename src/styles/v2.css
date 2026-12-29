@@ -312,3 +312,4 @@ details.v-tbl-d[open] > summary::before { content: "▾"; }
   /* Cada barra ya lleva su nombre: en móvil basta con la línea de referencia. */
   #eps-referencia .v-legend span:not(.v-ln) { display: none; }
 }
+.v-compartir { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1rem; }

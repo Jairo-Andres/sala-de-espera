@@ -15,6 +15,8 @@ Arriba hay un **selector de periodo** (Desde 2023, por defecto; Desde 2020; Todo
 9. **Cómo se mide:** las advertencias a la vista y, plegada, la ficha de cada unidad (mes, trimestre o semestre; desde la solicitud o desde la fecha deseada; si la definición es explícita o asumida).
 10. **Archivo Clicsalud (2016–2021):** por departamento y ciudad (listas que vienen de la API), lo que reportaron las IPS en cada trimestre o semestre: promedio ponderado por citas, citas, número de IPS y mediana entre IPS, en una sola llamada a `/resumen?agrupar_por=periodo`. Lleva el sello "Histórico 2016–2021" según el campo `historico` de la API.
 
+**Enlaces que guardan la selección:** lo elegido en cada sección queda en la URL (`?ciudad=popayan#tu-ciudad`) y el botón "Copiar enlace" arma uno solo con esa sección. Funciona en las dos salas; un valor que ya no existe se ignora y se usa la opción por defecto. Ver `src/lib/enlace.js`.
+
 Llamadas a la API al cargar: `/estado`, `/hospitales?tipo=hospital,red,subred`, `/oportunidad?tipo=hospital,red,subred&desde_anio=…` (solo el periodo elegido) y `/ranking`. Tu ciudad y el Archivo piden `/resumen` por su cuenta. Requiere la versión de la API que acepta `tipo` con varios valores y `mediana_unidades` (commits 0b3bbb6 y 9198087 del repo de la API): **despliega primero la API**.
 
 Diseño "La sala de espera" con la identidad visual común del portafolio ("Rutas + Cota", ruta **D** Datos). Mobile-first, bilingüe (ES/EN), modo claro y oscuro según el sistema, y respeta `prefers-reduced-motion`.

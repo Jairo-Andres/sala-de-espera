@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { useMedia, useReducedMotion } from '../lib/hooks.js';
 import { coberturaEspecialidades, formatoDias, formatoPeriodo, ultimoPorUnidad } from '../lib/datos.js';
 import { Fila3D } from '../v2/Sala3D.jsx';
 import { V2 } from '../v2/textos.js';
+import { useOpcion } from '../lib/enlace.js';
+import Compartir from './Compartir.jsx';
 import Capitulo from './Capitulo.jsx';
 import Campo from './Campo.jsx';
 
@@ -30,7 +32,7 @@ export default function Fila({ registros, unidades }) {
     () => coberturaEspecialidades(registros).filter((o) => o.especialidad !== 'Todas las especialidades'),
     [registros],
   );
-  const [especialidad, setEspecialidad] = useState(opciones[0]?.especialidad);
+  const [especialidad, setEspecialidad] = useOpcion('fila', opciones.map((o) => o.especialidad), opciones[0]?.especialidad);
   const filas = useMemo(
     () => [...ultimoPorUnidad(registros, especialidad)].sort((a, b) => b.dias_espera - a.dias_espera),
     [registros, especialidad],
@@ -74,6 +76,7 @@ export default function Fila({ registros, unidades }) {
           );
         })}
       </ol>
+      <Compartir id="capitulo-3" params={{ fila: especialidad }} que={`${t.c3Titulo}, ${esp(especialidad)}`} />
       <p className="v-fine mt-4">△ {t.asumidaNota}</p>
     </Capitulo>
   );

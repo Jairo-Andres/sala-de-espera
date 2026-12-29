@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import { formatoDias } from '../lib/datos.js';
+import { useOpcion } from '../lib/enlace.js';
+import Compartir from '../components/Compartir.jsx';
 import Campo from '../components/Campo.jsx';
 import { advertencias, filasDepartamento, ORDEN_ESPECIALIDADES } from './datos.js';
 import { DEPARTAMENTO, EPS, mesLargo } from './textos.js';
@@ -11,15 +13,14 @@ const TOP = 12;
 export default function Departamentos({ datos, tx }) {
   const { t, lang, esp, b } = tx;
   const idChk = useId();
-  const [eps, setEps] = useState('nueva_eps');
-  const [regimen, setRegimen] = useState('contributivo');
-  const [e, setE] = useState('cirugia_general');
+  const [eps, setEps] = useOpcion('dep_eps', ['nueva_eps', 'salud_total'], 'nueva_eps');
+  const [regimen, setRegimen] = useOpcion('dep_regimen', ['contributivo', 'subsidiado'], 'contributivo');
+  const [e, setE] = useOpcion('dep_esp', ORDEN_ESPECIALIDADES, 'cirugia_general');
   const [soloOk, setSoloOk] = useState(false);
   const [todos, setTodos] = useState(false);
   const porMes = datos.departments[`${eps}|${regimen}|${e}`] ?? {};
   const meses = Object.keys(porMes).sort();
-  const [ym, setYm] = useState(meses[meses.length - 1]);
-  const mes = porMes[ym] ? ym : meses[meses.length - 1];
+  const [mes, setYm] = useOpcion('dep_mes', meses, meses[meses.length - 1]);
   const filas = filasDepartamento(porMes, mes);
   const nacional = (datos.series[`${eps}|${regimen}|${e}`] ?? []).find((p) => p.ym === mes);
   const ref = datos.standards[e];
@@ -80,6 +81,7 @@ export default function Departamentos({ datos, tx }) {
           {todos ? t.verTop(TOP) : t.verTodos(lista.length)}
         </button>
       )}
+      <Compartir id="eps-departamentos" params={{ dep_eps: eps, dep_regimen: regimen, dep_esp: e, dep_mes: mes }} que={`${t.depTitulo}, ${esp[e]}`} />
     </>
   );
 }

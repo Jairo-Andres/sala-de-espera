@@ -1,20 +1,22 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { formatoDias } from '../lib/datos.js';
 import { frenteAReferencia, ORDEN_ESPECIALIDADES } from './datos.js';
+import { useOpcion } from '../lib/enlace.js';
+import Compartir from '../components/Compartir.jsx';
 import { mesLargo } from './textos.js';
 import { ASTERISCO, COLOR, grupo, Motivos, nombreGrupo, resumenMeses, textoReferencia } from './comun.jsx';
 
 /** Capítulo "Frente a la referencia": una pestaña por especialidad, una barra por EPS y régimen. */
 export default function Referencia({ turnos, tx }) {
   const { t, lang, esp } = tx;
-  const [sel, setSel] = useState(0);
+  const [e, setE] = useOpcion('ref_esp', ORDEN_ESPECIALIDADES, ORDEN_ESPECIALIDADES[0]);
+  const sel = ORDEN_ESPECIALIDADES.indexOf(e);
   const botones = useRef([]);
-  const e = ORDEN_ESPECIALIDADES[sel];
   const filas = turnos.filter((x) => x.specialty === e);
   const ref = filas[0]?.standard;
   const max = Math.max(...filas.map((x) => x.req ?? 0), ref ?? 0, 1) * 1.12;
   const pos = (v) => `${(v / max) * 100}%`;
-  const elegir = (i, foco) => { setSel(i); if (foco) botones.current[i]?.focus(); };
+  const elegir = (i, foco) => { setE(ORDEN_ESPECIALIDADES[i]); if (foco) botones.current[i]?.focus(); };
   const teclas = (ev) => {
     const n = ORDEN_ESPECIALIDADES.length;
     let i;
@@ -97,6 +99,7 @@ export default function Referencia({ turnos, tx }) {
           </div>
         </details>
       </div>
+      <Compartir id="eps-referencia" params={{ ref_esp: e }} que={`${t.refTitulo}, ${esp[e]}`} />
       <p className="v-fine mt-3">{t.refNotaDeseada}</p>
     </>
   );

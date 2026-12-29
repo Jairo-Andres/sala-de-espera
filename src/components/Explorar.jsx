@@ -1,6 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { ESPECIALIDADES_NORMA, PLAZO_NORMA, agruparSeries, coberturaEspecialidades, formatoPeriodo, matrizMensual, ultimoPorUnidad } from '../lib/datos.js';
+import { slug, useOpcion, useParam } from '../lib/enlace.js';
+import Compartir from './Compartir.jsx';
 import Capitulo from './Capitulo.jsx';
 import Campo from './Campo.jsx';
 import { Barras, Lineas, MapaMensual, TablaDatos, colorSerie } from './Graficos.jsx';
@@ -24,14 +26,15 @@ function Evolucion({ registros, unidades }) {
   const { t, esp } = useLang();
   const series = useMemo(() => [...agruparSeries(registros).values()], [registros]);
   const nombres = useMemo(() => [...new Set(series.map((s) => s.hospital))].sort((a, b) => (unidades.get(a)?.corto ?? a).localeCompare(unidades.get(b)?.corto ?? b, 'es')), [series, unidades]);
-  const [hospital, setHospital] = useState(() => nombres.find((n) => unidades.get(n)?.municipio === 'Popayán') ?? nombres[0]);
+  const corto = (n) => unidades.get(n)?.corto ?? n;
+  const [hospital, setHospital] = useOpcion('unidad', nombres, nombres.find((n) => unidades.get(n)?.municipio === 'Popayán') ?? nombres[0], corto);
   const deUnidad = series.filter((s) => s.hospital === hospital);
   const variantes = [...new Set(deUnidad.map((s) => `${s.granularidad}|${s.definicion}`))];
-  const [variante, setVariante] = useState(variantes[0]);
-  const v = variantes.includes(variante) ? variante : variantes[0];
+  const [v, setVariante] = useOpcion('medida', variantes, variantes[0]);
   const disponibles = deUnidad.filter((s) => `${s.granularidad}|${s.definicion}` === v).sort((a, b) => a.especialidad.localeCompare(b.especialidad, 'es'));
-  const [elegidas, setElegidas] = useState(null);
-  const activas = (elegidas ?? disponibles.slice(0, 3).map((s) => s.especialidad)).filter((e) => disponibles.some((s) => s.especialidad === e));
+  const [elegidas, setElegidas] = useParam('series');
+  const pedidas = elegidas?.split('.') ?? [];
+  const activas = disponibles.map((s) => s.especialidad).filter((e) => pedidas.includes(slug(e))).slice(0, MAX_SERIES);
   const finales = activas.length ? activas : disponibles.slice(0, 3).map((s) => s.especialidad);
   const graf = disponibles
     .filter((s) => finales.includes(s.especialidad))
@@ -86,6 +89,7 @@ function Evolucion({ registros, unidades }) {
         {u?.fuente_url && <> · <a href={u.fuente_url} target="_blank" rel="noreferrer">{t.verFuente}</a></>}
       </p>
       <TablaDatos series={graf} />
+      <Compartir id="explorar" params={{ ver: 'evolucion', unidad: corto(hospital), medida: v, series: finales }} que={titulo} />
     </div>
   );
 }
@@ -93,7 +97,7 @@ function Evolucion({ registros, unidades }) {
 function PorEspecialidad({ registros, unidades }) {
   const { t, lang, esp } = useLang();
   const opciones = useMemo(() => coberturaEspecialidades(registros).filter((o) => o.unidades > 1), [registros]);
-  const [especialidad, setEspecialidad] = useState(opciones[0]?.especialidad);
+  const [especialidad, setEspecialidad] = useOpcion('comparar', opciones.map((o) => o.especialidad), opciones[0]?.especialidad);
   const filas = ultimoPorUnidad(registros, especialidad).map((r) => {
     const u = unidades.get(r.hospital);
     return {
@@ -111,6 +115,7 @@ function PorEspecialidad({ registros, unidades }) {
       <div className="mt-5">
         <Barras filas={filas} titulo={`${t.diasEspera}: ${esp(especialidad)}`} referencia={ESPECIALIDADES_NORMA.includes(especialidad) ? { valor: PLAZO_NORMA, etiqueta: t.normaLinea, etiquetaLarga: t.normaLineaLarga } : null} />
       </div>
+      <Compartir id="explorar" params={{ ver: 'especialidad', comparar: especialidad }} que={`${t.tabs.especialidad}, ${esp(especialidad)}`} />
     </div>
   );
 }
@@ -121,18 +126,19 @@ function PorMes({ registros, unidades }) {
   const opciones = series
     .map((s) => ({ s, u: unidades.get(s.hospital) }))
     .sort((a, b) => (a.u?.corto ?? '').localeCompare(b.u?.corto ?? '', 'es') || a.s.especialidad.localeCompare(b.s.especialidad, 'es'))
-    .map(({ s, u }) => ({ value: `${s.hospital}|${s.especialidad}|${s.definicion}`, label: `${u?.corto ?? s.hospital} · ${esp(s.especialidad)}${s.definicion === 'fecha_deseada' ? ` · ${t.def.fecha_deseada}` : ''}`, s }));
-  const [clave, setClave] = useState(() => (opciones.find((o) => unidades.get(o.s.hospital)?.municipio === 'Popayán') ?? opciones[0])?.value);
-  const sel = opciones.find((o) => o.value === clave) ?? opciones[0];
+    .map(({ s, u }) => ({ value: `${s.hospital}|${s.especialidad}|${s.definicion}`, label: `${u?.corto ?? s.hospital} · ${esp(s.especialidad)}${s.definicion === 'fecha_deseada' ? ` · ${t.def.fecha_deseada}` : ''}`, s, u }));
+  const enlaceDe = (o) => `${o.u?.corto ?? o.s.hospital} ${o.s.especialidad} ${o.s.definicion}`;
+  const [sel, setSel] = useOpcion('serie', opciones, opciones.find((o) => o.u?.municipio === 'Popayán') ?? opciones[0], enlaceDe);
   if (!sel) return <p>{t.sinDatos}</p>;
   const u = unidades.get(sel.s.hospital);
   return (
     <div>
-      <Campo className="max-w-xl" etiqueta={`${t.unidad} · ${t.especialidad}`} value={sel.value} onChange={setClave} opciones={opciones} />
+      <Campo className="max-w-xl" etiqueta={`${t.unidad} · ${t.especialidad}`} value={sel.value} onChange={(x) => setSel(opciones.find((o) => o.value === x))} opciones={opciones} />
       <p className="mt-4 text-sm text-texto-suave">{t.soloMensual}</p>
       <div className="mt-5">
         <MapaMensual filas={matrizMensual(sel.s.puntos)} titulo={`${t.diasEspera}: ${sel.label}`} />
       </div>
+      <Compartir id="explorar" params={{ ver: 'mes', serie: enlaceDe(sel) }} que={sel.label} />
       <p className="mt-3 text-sm text-texto-suave">
         {u?.nombre} · {t.def[sel.s.definicion]} ({t.estadoDef[u?.estadoDefinicion ?? 'asumida']})
         {u?.fuente_url && <> · <a href={u.fuente_url} target="_blank" rel="noreferrer">{t.verFuente}</a></>}
@@ -143,7 +149,7 @@ function PorMes({ registros, unidades }) {
 
 export default function Explorar({ registros, unidades }) {
   const { t } = useLang();
-  const [tab, setTab] = useState('evolucion');
+  const [tab, setTab] = useOpcion('ver', TABS, 'evolucion');
   const refs = useRef({});
   const onKey = (e) => {
     const i = TABS.indexOf(tab);

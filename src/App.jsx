@@ -16,9 +16,12 @@ import SalaEps from './eps/SalaEps.jsx';
 import Periodo from './relevancia/Periodo.jsx';
 import AvisoEtl from './relevancia/AvisoEtl.jsx';
 import Ranking from './relevancia/Ranking.jsx';
+import { escribirParam, irASeccionInicial, leerParam } from './lib/enlace.js';
 import { PERIODOS, PERIODO_DEFECTO, desdeDe } from './relevancia/datos.js';
 
 function periodoInicial() {
+  const p = leerParam('periodo');
+  if (PERIODOS.some((x) => x.id === p)) return p;
   try {
     const g = localStorage.getItem('sala-periodo');
     if (PERIODOS.some((p) => p.id === g)) return g;
@@ -59,6 +62,8 @@ export default function App() {
   const [periodo, setPeriodo] = useState(periodoInicial);
   const [recargando, setRecargando] = useState(false);
   const desde = desdeDe(periodo);
+  // El periodo cambia los datos: si no es el de siempre, va en la URL para que el enlace muestre lo mismo.
+  if ((leerParam('periodo') ?? PERIODO_DEFECTO) !== periodo) escribirParam('periodo', periodo === PERIODO_DEFECTO ? null : periodo);
   const cambiarPeriodo = useCallback((id) => {
     setPeriodo(id);
     try { localStorage.setItem('sala-periodo', id); } catch { /* sin almacenamiento */ }
@@ -84,6 +89,9 @@ export default function App() {
       .finally(() => { if (!ctrl.signal.aborted) setRecargando(false); });
     return () => ctrl.abort();
   }, [intento, desde]);
+
+  const listo = !!datos;
+  useEffect(() => (listo && salaDeHash() === 'hospitales' ? irASeccionInicial() : undefined), [listo]);
 
   const turnos = useMemo(() => (datos ? construirTurnos(datos.registros) : []), [datos]);
   const [iTurno, setITurno] = useState(0);

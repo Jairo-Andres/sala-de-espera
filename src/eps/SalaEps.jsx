@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAncho, useReducedMotion } from '../lib/hooks.js';
 import { formatoDias, formatoEntero } from '../lib/datos.js';
 import { ejeY } from '../components/Graficos.jsx';
+import { irASeccionInicial, useOpcion } from '../lib/enlace.js';
+import Compartir from '../components/Compartir.jsx';
 import Capitulo from '../components/Capitulo.jsx';
 import Campo from '../components/Campo.jsx';
 import { Sala3D } from '../v2/Sala3D.jsx';
@@ -17,9 +19,9 @@ import Departamentos from './Departamentos.jsx';
 
 function Tendencia({ datos, tx }) {
   const { t, lang, esp } = tx;
-  const [e, setE] = useState('medicina_general');
-  const [rango, setRango] = useState('cinco');
-  const [foco, setFoco] = useState(null);
+  const [e, setE] = useOpcion('mm_esp', ORDEN_ESPECIALIDADES, 'medicina_general');
+  const [rango, setRango] = useOpcion('mm_rango', Object.keys(t.rango), 'cinco');
+  const [foco, setFoco] = useOpcion('mm_eps', Object.keys(COLOR), null);
   const [ref, ancho] = useAncho();
   const [hover, setHover] = useState(null);
   const series = Object.keys(COLOR).map((g) => {
@@ -124,6 +126,7 @@ function Tendencia({ datos, tx }) {
           </div>
         )}
       </div>
+      <Compartir id="eps-tendencia" params={{ mm_esp: e, mm_rango: rango, mm_eps: resaltada }} que={`${t.tenTitulo}, ${esp[e]}`} />
       {mesesIdenticos(visibles).map((d) => (
         <p key={`${d.eps}${d.regimen}${d.meses}`} className="mt-2 text-sm">
           <span aria-hidden="true">△ </span>{t.mesesIdenticos(nombreGrupo(t, d.eps, d.regimen), d.meses.map((ym) => mesLargo(ym, lang)))}
@@ -243,6 +246,9 @@ export default function SalaEps({ lang }) {
       .catch(() => { if (!ctrl.signal.aborted) setError(true); });
     return () => ctrl.abort();
   }, [intento]);
+
+  const listo = !!datos;
+  useEffect(() => (listo ? irASeccionInicial() : undefined), [listo]);
 
   const turnos = useMemo(() => (datos ? ordenarTurnos(datos.turnos) : []), [datos]);
   const vista = useMemo(() => vistaTurnos(turnos, tx), [turnos, tx]);

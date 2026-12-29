@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLang } from '../lib/i18n.js';
 import { formatoDias, formatoPeriodo } from '../lib/datos.js';
+import { useOpcion } from '../lib/enlace.js';
+import Compartir from '../components/Compartir.jsx';
 import Capitulo from '../components/Capitulo.jsx';
 import { separarRanking } from './datos.js';
 import { R } from './textos.js';
@@ -13,8 +15,7 @@ export default function Ranking({ ranking, unidades }) {
   const { comparables, solas } = useMemo(() => separarRanking(ranking?.grupos ?? []), [ranking]);
   const claveDe = (x) => `${x.especialidad}|${x.definicion}|${x.granularidad}`;
   const repetida = (x) => comparables.filter((y) => y.especialidad === x.especialidad).length > 1;
-  const [sel, setSel] = useState(null);
-  const g = comparables.find((x) => claveDe(x) === sel) ?? comparables[0];
+  const [g, setG] = useOpcion('espera', comparables, comparables[0], claveDe);
   const max = g ? Math.max(...g.ranking.map((i) => i.dias_espera), 0.0001) : 1;
   const corto = (h) => unidades.get(h)?.corto ?? h;
 
@@ -25,7 +26,7 @@ export default function Ranking({ ranking, unidades }) {
         <>
           <div className="v-tabs" role="group" aria-label={r.rkElige}>
             {comparables.map((x) => (
-              <button key={claveDe(x)} type="button" aria-pressed={x === g} onClick={() => setSel(claveDe(x))}>
+              <button key={claveDe(x)} type="button" aria-pressed={x === g} onClick={() => setG(x)}>
                 {esp(x.especialidad)}{repetida(x) && ` · ${r.gran[x.granularidad]}, ${r.def[x.definicion]}`}
               </button>
             ))}
@@ -54,6 +55,7 @@ export default function Ranking({ ranking, unidades }) {
               ))}
             </ol>
           </div>
+          <Compartir id="ranking" params={{ espera: claveDe(g) }} que={esp(g.especialidad)} />
         </>
       )}
       {solas.length > 0 && (
