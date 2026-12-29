@@ -8,6 +8,7 @@ capturas/
 
 data/eps/_cache/
 pipeline/eps/tests/fixtures/*.pdf
+pipeline/eps/tests/fixtures/*.bloqueado
 __pycache__/
 .pytest_cache/
 .playwright-mcp/

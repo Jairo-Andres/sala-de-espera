@@ -1,7 +1,8 @@
 """Pruebas con los PDF reales (fixtures) y los valores de referencia observados el 2026-10-18.
 
 Si un valor no coincide, la fuente pudo reemitir el PDF: hay que reportarlo, no ajustar la prueba.
-Sin fixtures, las pruebas se saltan; con REQUIRE_FIXTURES=1 (CI) fallan.
+Sin fixtures, las pruebas se saltan; con REQUIRE_FIXTURES=1 (CI) fallan, salvo que el sitio haya
+rechazado la descarga (marca .bloqueado que deja bajar_fixtures).
 """
 
 import os
@@ -18,7 +19,8 @@ FUENTE = {"url": "fixture", "sha256": "x", "retrieved_at": "2026-10-18T00:00:00Z
 def _pdf(nombre):
     ruta = DIR / nombre
     if not ruta.exists():
-        if os.environ.get("REQUIRE_FIXTURES") == "1":
+        bloqueado = (DIR / f"{nombre}.bloqueado").exists()
+        if os.environ.get("REQUIRE_FIXTURES") == "1" and not bloqueado:
             raise AssertionError(f"Falta el fixture {nombre}: python -m pipeline.eps.tests.bajar_fixtures")
         raise unittest.SkipTest(f"Sin fixture {nombre}")
     return ruta.read_bytes()
@@ -149,8 +151,10 @@ class SuraAcumulado(unittest.TestCase):
         res, regs = sura()
         meses = {(r["year"], r["month"]) for r in regs}
         self.assertEqual(min(meses), (2013, 1))
-        self.assertEqual(max(meses), (2026, 9))
-        self.assertEqual(len(meses), 13 * 12 + 9)
+        # El PDF se reescribe cada mes: el último avanza, pero no puede retroceder ni dejar huecos.
+        ultimo = max(meses)
+        self.assertGreaterEqual(ultimo, (2026, 9))
+        self.assertEqual(len(meses), (ultimo[0] - 2013) * 12 + ultimo[1])
         self.assertFalse([b for b in res.bloques if b.problema])
 
     def test_pagina_repetida_de_2019(self):
